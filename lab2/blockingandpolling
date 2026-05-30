@@ -1,0 +1,122 @@
+	ORG 0000H
+	LJMP MAIN
+
+
+	ORG 000BH
+	LJMP ISRTimer0
+	
+	ORG 001BH
+	LJMP ISRTimer1
+	
+	SECONDS EQU 30H
+	MINUTES EQU 31H
+	HOURS EQU 32H
+	Hour_H EQU 33H
+	Hour_L EQU 34H
+	Minute_H EQU 35H
+	Minute_L EQU 36H
+
+DELAY_1mS:
+	MOV TH1, #1CH
+	MOV TL1, #18H
+	
+	SETB TR1
+	RET 
+
+HIENTHI:
+	MOV R0, #01H
+	MOV P3, R0
+	MOV P2, Hour_H
+	SETB P2.4
+	LCALL DELAY_1mS 
+	MOV A, R0
+	RR A
+	MOV R0, A
+	
+	MOV P3, R0
+	MOV P2, Hour_L
+	SETB P2.4
+	LCALL DELAY_1mS 
+	MOV A, R0
+	RR A
+	MOV R0, A
+	
+	MOV P3, R0
+	MOV P2, Minute_H
+	SETB P2.4
+	LCALL DELAY_1mS 
+	MOV A, R0
+	RR A
+	MOV R0, A
+
+	MOV P3, R0
+	MOV P2, Minute_L
+	SETB P2.4
+	LCALL DELAY_1mS 
+	MOV A, R0
+	RR A
+	MOV R0, A
+	
+	RET
+	
+	
+	ORG 0100H	
+MAIN:
+	MOV P2, #0
+	MOV SECONDS, #0
+	MOV MINUTES, #59
+	MOV HOURS, #23
+	MOV R7, #0
+	MOV TMOD, #01H
+	MOV TH0, #3CH
+	MOV TL0, #0B0H
+	MOV IE, #82H
+	SETB TR0
+	
+LOOP:
+	CJNE R7, #20, skip_increase_second
+	INC SECONDS 
+	MOV R7, #0
+	skip_increase_second:
+	MOV R6, SECONDS
+	CJNE R6, #60, skip_increase_minutes
+	INC MINUTES
+	MOV SECONDS, #0
+	skip_increase_minutes:
+	
+	MOV R6, MINUTES
+	CJNE R6, #60, skip_increase_hours
+	INC HOURS
+	MOV MINUTES, #0
+	skip_increase_hours:
+	
+	MOV R6, HOURS
+	CJNE R6, #24, skip_reset
+	MOV HOURS, #0
+	skip_reset:
+	MOV A, MINUTES
+	MOV B, #10
+	DIV AB				; A/B ---- A=THUONG, B= DU
+	MOV Minute_H, A
+	MOV Minute_L, B
+	MOV A, HOURS
+	MOV B, #10
+	DIV AB
+	MOV Hour_H, A
+	MOV Hour_L, B
+	LCALL HIENTHI
+	
+	JMP LOOP
+
+ISRTimer0:
+	CPL P1.5
+	CLR TR0
+	INC R7
+	MOV TH0, #3CH
+	MOV TL0, #0B0H
+	SETB TR0
+	
+	RETI
+	
+END
+

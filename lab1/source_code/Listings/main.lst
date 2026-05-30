@@ -1,0 +1,345 @@
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\main.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE main.asm SET(SMALL) DEBUG PRINT(.\Listings\main.lst) OBJECT(.\Objects\m
+                      ain.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1             ORG 0000H
+0000 020265            2             LJMP MAIN
+0100                   3             ORG 0100H
+                       4             
+0100                   5             DELAY_10ms:
+0100 758901            6             MOV TMOD, #01H
+0103                   7             HERE:   
+0103 758AF0            8             MOV TL0, #0F0H
+0106 758CD8            9             MOV TH0, #0D8H
+0109 D28C             10             SETB TR0
+010B 308DFD           11             AGAIN: JNB TF0, AGAIN
+010E C28C             12             CLR TR0
+0110 C28D             13             CLR TF0
+0112 22               14             RET
+                      15             
+0113                  16             DELAY_70mS:
+0113 7807             17             MOV R0, #7
+0115                  18             LOOP0:
+0115 120100           19             LCALL DELAY_10ms
+0118 D803             20             DJNZ R0, LOOP1
+011A 22               21             RET
+                      22             
+011B                  23             DELAY_100mS:
+011B 780A             24             MOV R0, #10
+011D                  25             LOOP1:
+011D 120100           26             LCALL DELAY_10ms
+0120 D8FB             27             DJNZ R0, LOOP1
+0122 22               28             RET
+                      29             
+0123                  30             DELAY_250mS:
+0123 7819             31             MOV R0, #25
+0125                  32             LOOP2:
+0125 120100           33             LCALL DELAY_10ms
+0128 D8FB             34             DJNZ R0, LOOP2
+012A 22               35             RET
+                      36             
+012B                  37             EFFECT1:
+012B 790A             38             MOV R1, #10
+012D                  39             RUN:
+012D 74FF             40             MOV A, #0FFH 
+012F F580             41             MOV P0, A
+0131 F5B0             42             MOV P3, A
+0133 F590             43             MOV P1, A
+0135 F5A0             44             MOV P2, A
+0137 120123           45             LCALL DELAY_250mS
+013A 7400             46             MOV A, #00H
+013C F580             47             MOV P0, A
+013E F5B0             48             MOV P3, A
+0140 F590             49             MOV P1, A
+0142 F5A0             50             MOV P2, A
+0144 120123           51             LCALL DELAY_250mS
+0147 D9E4             52             DJNZ R1, RUN
+0149 22               53             RET
+                      54             
+014A                  55             EFFECT2:
+                      56             ; TAT LED TRUOC KHI THUC HIEN EFFECT 2
+014A 7F02             57             MOV R7, #2
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     2
+
+014C                  58             LOOP_EF2:
+014C 74FF             59             MOV A, #0FFH 
+014E F580             60             MOV P0, A
+0150 F5B0             61             MOV P3, A
+0152 F590             62             MOV P1, A
+0154 F5A0             63             MOV P2, A
+                      64             
+0156 7908             65             MOV R1, #8
+0158 74FE             66             MOV A, #0FEH
+015A                  67             PORT0:
+015A F580             68             MOV P0, A
+015C 120113           69             LCALL DELAY_70mS
+015F 23               70             RL A
+0160 D9F8             71             DJNZ R1, PORT0
+0162 7580FF           72             MOV P0, #0FFH
+                      73             
+0165 7908             74             MOV R1, #8
+0167 74FE             75             MOV A, #0FEH
+0169                  76             PORT1:
+0169 F590             77             MOV P1, A
+016B 120113           78             LCALL DELAY_70mS
+016E 23               79             RL A
+016F D9F8             80             DJNZ R1, PORT1
+0171 7590FF           81             MOV P1, #0FFH
+                      82             
+0174 7908             83             MOV R1, #8
+0176 74FE             84             MOV A, #0FEH
+0178                  85             PORT2:
+0178 F5A0             86             MOV P2, A
+017A 120113           87             LCALL DELAY_70mS
+017D 23               88             RL A
+017E D9F8             89             DJNZ R1, PORT2
+0180 75A0FF           90             MOV P2, #0FFH
+                      91             
+0183 7908             92             MOV R1, #8
+0185 74FE             93             MOV A, #0FEH
+0187                  94             PORT3:
+0187 F5B0             95             MOV P3, A
+0189 120113           96             LCALL DELAY_70mS
+018C 23               97             RL A
+018D D9F8             98             DJNZ R1, PORT3
+018F 75B0FF           99             MOV P3, #0FFH
+                     100             
+0192 DFB8            101             DJNZ R7, LOOP_EF2
+0194 22              102             RET
+                     103             
+                     104             
+0195                 105             EFFECT3:
+0195 7F03            106             MOV R7, #3
+0197                 107             LOOP_EF3:
+                     108             ; TAT LED TRUOC KHI THUC HIEN EFFECT 2  
+0197 74FF            109             MOV A, #0FFH 
+0199 F580            110             MOV P0, A
+019B F5B0            111             MOV P3, A
+019D F590            112             MOV P1, A
+019F F5A0            113             MOV P2, A
+                     114             
+01A1 79FE            115             MOV R1, #0FEH ; NUA BEN TRAI
+01A3 7A7F            116             MOV R2, #7FH ; NUA BEN PHAI
+                     117             
+                     118             ; NUA DUOI
+                     119             ; BAT DEN P2.0 (LED 17 TRUOC) 
+01A5 89A0            120             MOV P2, R1
+01A7 12011B          121             LCALL DELAY_100mS
+01AA E9              122             MOV A, R1
+01AB 23              123             RL A
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     3
+
+01AC F9              124             MOV R1, A
+                     125             
+                     126             ; LED 18- 23 VA LED 16 - 10 DUOC BAT SONG SONG
+01AD 7B07            127             MOV R3, #7
+01AF                 128             FOR:
+01AF 89A0            129             MOV P2, R1
+01B1 E9              130             MOV A, R1
+01B2 23              131             RL A
+01B3 F9              132             MOV R1, A
+                     133             
+01B4 8A90            134             MOV P1, R2
+01B6 EA              135             MOV A, R2
+01B7 03              136             RR A
+01B8 FA              137             MOV R2, A
+01B9 12011B          138             LCALL DELAY_100mS
+01BC DBF1            139             DJNZ R3, FOR
+01BE 75A0FF          140             MOV P2, #0FFH
+                     141             
+                     142             ; NUA TREN
+01C1 79FE            143             MOV R1, #0FEH
+01C3 89B0            144             MOV P3, R1
+01C5 8A90            145             MOV P1, R2
+01C7 7A7F            146             MOV R2, #7FH
+01C9 12011B          147             LCALL DELAY_100mS
+01CC 7590FF          148             MOV P1, #0FFH
+01CF E9              149             MOV A, R1
+01D0 23              150             RL A
+01D1 F9              151             MOV R1, A
+                     152             
+01D2 7B07            153             MOV R3, #7
+01D4                 154             FOR2:
+01D4 8A80            155             MOV P0, R2
+01D6 EA              156             MOV A, R2
+01D7 03              157             RR A
+01D8 FA              158             MOV R2, A
+                     159             
+01D9 89B0            160             MOV P3, R1
+01DB E9              161             MOV A, R1
+01DC 23              162             RL A
+01DD F9              163             MOV R1, A
+01DE 12011B          164             LCALL DELAY_100mS
+01E1 DBF1            165             DJNZ R3, FOR2
+01E3 75B0FF          166             MOV P3, #0FFH
+01E6 8A80            167             MOV P0, R2
+01E8 12011B          168             LCALL DELAY_100mS
+01EB DFAA            169             DJNZ R7, LOOP_EF3
+01ED 22              170             RET
+                     171             
+01EE                 172             EFFECT4:
+01EE 7E02            173             MOV R6, #2
+01F0                 174             FOR_EF4:
+01F0 74FF            175             MOV A, #0FFH 
+01F2 F580            176             MOV P0, A
+01F4 F5B0            177             MOV P3, A
+01F6 F590            178             MOV P1, A
+01F8 F5A0            179             MOV P2, A
+                     180             
+01FA 7455            181             MOV A, #55H
+01FC 7F08            182             MOV R7, #8
+01FE                 183             LOOP_EF4:
+01FE F580            184             MOV P0, A
+0200 F5B0            185             MOV P3, A
+0202 F590            186             MOV P1, A
+0204 F5A0            187             MOV P2, A
+0206 120123          188             LCALL DELAY_250mS
+0209 03              189             RR A
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     4
+
+020A DFF2            190             DJNZ R7, LOOP_EF4
+020C DEE2            191             DJNZ R6, FOR_EF4
+020E 22              192             RET
+                     193             
+                     194             
+020F                 195             EFFECT5:
+020F 7F03            196             MOV R7, #3
+                     197             
+0211                 198             LOOP_EF5:
+                     199             ; TAT LED TRUOC KHI THUC HIEN EFFECT 2  
+0211 74FF            200             MOV A, #0FFH 
+0213 F580            201             MOV P0, A
+0215 F5B0            202             MOV P3, A
+0217 F590            203             MOV P1, A
+0219 F5A0            204             MOV P2, A
+                     205             
+021B 79FE            206             MOV R1, #0FEH ; NUA BEN TRAI
+021D 7A7F            207             MOV R2, #7FH ; NUA BEN PHAI
+                     208             
+                     209             ; NUA DUOI
+                     210             ; BAT DEN P2.0 (LED 17 TRUOC) 
+021F 89A0            211             MOV P2, R1
+0221 12011B          212             LCALL DELAY_100mS
+0224 E9              213             MOV A, R1
+0225 C3              214             CLR C
+0226 33              215             RLC A
+0227 F9              216             MOV R1, A
+                     217             
+                     218             ; LED 18- 23 VA LED 16 - 10 DUOC BAT SONG SONG
+0228 7B07            219             MOV R3, #7
+022A                 220             FOR_EF5:
+022A 89A0            221             MOV P2, R1
+022C E9              222             MOV A, R1
+022D C3              223             CLR C
+022E 33              224             RLC A
+022F F9              225             MOV R1, A
+                     226             
+0230 8A90            227             MOV P1, R2
+0232 EA              228             MOV A, R2
+0233 C3              229             CLR C
+0234 13              230             RRC A
+0235 FA              231             MOV R2, A
+0236 12011B          232             LCALL DELAY_100mS
+0239 DBEF            233             DJNZ R3, FOR_EF5
+                     234             
+                     235             ; NUA TREN
+023B 79FE            236             MOV R1, #0FEH
+023D 89B0            237             MOV P3, R1
+023F 8A90            238             MOV P1, R2
+0241 7A7F            239             MOV R2, #7FH
+0243 12011B          240             LCALL DELAY_100mS
+0246 E9              241             MOV A, R1
+0247 C3              242             CLR C
+0248 33              243             RLC A
+0249 F9              244             MOV R1, A
+                     245             
+024A 7B07            246             MOV R3, #7
+024C                 247             FOR2_EF5:
+024C 8A80            248             MOV P0, R2
+024E EA              249             MOV A, R2
+024F C3              250             CLR C
+0250 13              251             RRC A
+0251 FA              252             MOV R2, A
+                     253             
+0252 89B0            254             MOV P3, R1
+0254 E9              255             MOV A, R1
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     5
+
+0255 C3              256             CLR C
+0256 33              257             RLC A
+0257 F9              258             MOV R1, A
+0258 12011B          259             LCALL DELAY_100mS
+025B DBEF            260             DJNZ R3, FOR2_EF5
+025D 8A80            261             MOV P0, R2
+025F 12011B          262             LCALL DELAY_100mS
+0262 DFAD            263             DJNZ R7, LOOP_EF5
+0264 22              264             RET
+                     265             
+0265                 266             MAIN:
+0265 12012B          267             lcall EFFECT1
+0268 12014A          268             lcall EFFECT2
+026B 120195          269             lcall EFFECT3
+026E 1201EE          270             LCALL EFFECT4
+0271 12020F          271             LCALL EFFECT5
+                     272             END
+                                     
+                                     
+                                     
+A51 MACRO ASSEMBLER  MAIN                                                                 03/21/2026 16:49:08 PAGE     6
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+AGAIN. . . . . . .  C ADDR   010BH   A   
+DELAY_100MS. . . .  C ADDR   011BH   A   
+DELAY_10MS . . . .  C ADDR   0100H   A   
+DELAY_250MS. . . .  C ADDR   0123H   A   
+DELAY_70MS . . . .  C ADDR   0113H   A   
+EFFECT1. . . . . .  C ADDR   012BH   A   
+EFFECT2. . . . . .  C ADDR   014AH   A   
+EFFECT3. . . . . .  C ADDR   0195H   A   
+EFFECT4. . . . . .  C ADDR   01EEH   A   
+EFFECT5. . . . . .  C ADDR   020FH   A   
+FOR. . . . . . . .  C ADDR   01AFH   A   
+FOR2 . . . . . . .  C ADDR   01D4H   A   
+FOR2_EF5 . . . . .  C ADDR   024CH   A   
+FOR_EF4. . . . . .  C ADDR   01F0H   A   
+FOR_EF5. . . . . .  C ADDR   022AH   A   
+HERE . . . . . . .  C ADDR   0103H   A   
+LOOP0. . . . . . .  C ADDR   0115H   A   
+LOOP1. . . . . . .  C ADDR   011DH   A   
+LOOP2. . . . . . .  C ADDR   0125H   A   
+LOOP_EF2 . . . . .  C ADDR   014CH   A   
+LOOP_EF3 . . . . .  C ADDR   0197H   A   
+LOOP_EF4 . . . . .  C ADDR   01FEH   A   
+LOOP_EF5 . . . . .  C ADDR   0211H   A   
+MAIN . . . . . . .  C ADDR   0265H   A   
+P0 . . . . . . . .  D ADDR   0080H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+PORT0. . . . . . .  C ADDR   015AH   A   
+PORT1. . . . . . .  C ADDR   0169H   A   
+PORT2. . . . . . .  C ADDR   0178H   A   
+PORT3. . . . . . .  C ADDR   0187H   A   
+RUN. . . . . . . .  C ADDR   012DH   A   
+TF0. . . . . . . .  B ADDR   0088H.5 A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

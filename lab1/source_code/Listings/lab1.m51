@@ -1,0 +1,286 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    03/21/2026  16:49:08  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj TO .\Objects\lab1 PRINT (.\Listings\lab1.m51)
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+
+
+LINK MAP OF MODULE:  .\Objects\lab1 (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0274H     ABSOLUTE     
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\lab1 (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:010BH         SYMBOL        AGAIN
+  C:011BH         SYMBOL        DELAY_100MS
+  C:0100H         SYMBOL        DELAY_10MS
+  C:0123H         SYMBOL        DELAY_250MS
+  C:0113H         SYMBOL        DELAY_70MS
+  C:012BH         SYMBOL        EFFECT1
+  C:014AH         SYMBOL        EFFECT2
+  C:0195H         SYMBOL        EFFECT3
+  C:01EEH         SYMBOL        EFFECT4
+  C:020FH         SYMBOL        EFFECT5
+  C:01AFH         SYMBOL        FOR
+  C:01D4H         SYMBOL        FOR2
+  C:024CH         SYMBOL        FOR2_EF5
+  C:01F0H         SYMBOL        FOR_EF4
+  C:022AH         SYMBOL        FOR_EF5
+  C:0103H         SYMBOL        HERE
+  C:0115H         SYMBOL        LOOP0
+  C:011DH         SYMBOL        LOOP1
+  C:0125H         SYMBOL        LOOP2
+  C:014CH         SYMBOL        LOOP_EF2
+  C:0197H         SYMBOL        LOOP_EF3
+  C:01FEH         SYMBOL        LOOP_EF4
+  C:0211H         SYMBOL        LOOP_EF5
+  C:0265H         SYMBOL        MAIN
+  D:0080H         SYMBOL        P0
+  D:0090H         SYMBOL        P1
+  D:00A0H         SYMBOL        P2
+  D:00B0H         SYMBOL        P3
+  C:015AH         SYMBOL        PORT0
+  C:0169H         SYMBOL        PORT1
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/21/2026  16:49:08  PAGE 2
+
+
+  C:0178H         SYMBOL        PORT2
+  C:0187H         SYMBOL        PORT3
+  C:012DH         SYMBOL        RUN
+  B:0088H.5       SYMBOL        TF0
+  D:008CH         SYMBOL        TH0
+  D:008AH         SYMBOL        TL0
+  D:0089H         SYMBOL        TMOD
+  B:0088H.4       SYMBOL        TR0
+  C:0000H         LINE#         2
+  C:0100H         LINE#         6
+  C:0103H         LINE#         8
+  C:0106H         LINE#         9
+  C:0109H         LINE#         10
+  C:010BH         LINE#         11
+  C:010EH         LINE#         12
+  C:0110H         LINE#         13
+  C:0112H         LINE#         14
+  C:0113H         LINE#         17
+  C:0115H         LINE#         19
+  C:0118H         LINE#         20
+  C:011AH         LINE#         21
+  C:011BH         LINE#         24
+  C:011DH         LINE#         26
+  C:0120H         LINE#         27
+  C:0122H         LINE#         28
+  C:0123H         LINE#         31
+  C:0125H         LINE#         33
+  C:0128H         LINE#         34
+  C:012AH         LINE#         35
+  C:012BH         LINE#         38
+  C:012DH         LINE#         40
+  C:012FH         LINE#         41
+  C:0131H         LINE#         42
+  C:0133H         LINE#         43
+  C:0135H         LINE#         44
+  C:0137H         LINE#         45
+  C:013AH         LINE#         46
+  C:013CH         LINE#         47
+  C:013EH         LINE#         48
+  C:0140H         LINE#         49
+  C:0142H         LINE#         50
+  C:0144H         LINE#         51
+  C:0147H         LINE#         52
+  C:0149H         LINE#         53
+  C:014AH         LINE#         57
+  C:014CH         LINE#         59
+  C:014EH         LINE#         60
+  C:0150H         LINE#         61
+  C:0152H         LINE#         62
+  C:0154H         LINE#         63
+  C:0156H         LINE#         65
+  C:0158H         LINE#         66
+  C:015AH         LINE#         68
+  C:015CH         LINE#         69
+  C:015FH         LINE#         70
+  C:0160H         LINE#         71
+  C:0162H         LINE#         72
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/21/2026  16:49:08  PAGE 3
+
+
+  C:0165H         LINE#         74
+  C:0167H         LINE#         75
+  C:0169H         LINE#         77
+  C:016BH         LINE#         78
+  C:016EH         LINE#         79
+  C:016FH         LINE#         80
+  C:0171H         LINE#         81
+  C:0174H         LINE#         83
+  C:0176H         LINE#         84
+  C:0178H         LINE#         86
+  C:017AH         LINE#         87
+  C:017DH         LINE#         88
+  C:017EH         LINE#         89
+  C:0180H         LINE#         90
+  C:0183H         LINE#         92
+  C:0185H         LINE#         93
+  C:0187H         LINE#         95
+  C:0189H         LINE#         96
+  C:018CH         LINE#         97
+  C:018DH         LINE#         98
+  C:018FH         LINE#         99
+  C:0192H         LINE#         101
+  C:0194H         LINE#         102
+  C:0195H         LINE#         106
+  C:0197H         LINE#         109
+  C:0199H         LINE#         110
+  C:019BH         LINE#         111
+  C:019DH         LINE#         112
+  C:019FH         LINE#         113
+  C:01A1H         LINE#         115
+  C:01A3H         LINE#         116
+  C:01A5H         LINE#         120
+  C:01A7H         LINE#         121
+  C:01AAH         LINE#         122
+  C:01ABH         LINE#         123
+  C:01ACH         LINE#         124
+  C:01ADH         LINE#         127
+  C:01AFH         LINE#         129
+  C:01B1H         LINE#         130
+  C:01B2H         LINE#         131
+  C:01B3H         LINE#         132
+  C:01B4H         LINE#         134
+  C:01B6H         LINE#         135
+  C:01B7H         LINE#         136
+  C:01B8H         LINE#         137
+  C:01B9H         LINE#         138
+  C:01BCH         LINE#         139
+  C:01BEH         LINE#         140
+  C:01C1H         LINE#         143
+  C:01C3H         LINE#         144
+  C:01C5H         LINE#         145
+  C:01C7H         LINE#         146
+  C:01C9H         LINE#         147
+  C:01CCH         LINE#         148
+  C:01CFH         LINE#         149
+  C:01D0H         LINE#         150
+  C:01D1H         LINE#         151
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/21/2026  16:49:08  PAGE 4
+
+
+  C:01D2H         LINE#         153
+  C:01D4H         LINE#         155
+  C:01D6H         LINE#         156
+  C:01D7H         LINE#         157
+  C:01D8H         LINE#         158
+  C:01D9H         LINE#         160
+  C:01DBH         LINE#         161
+  C:01DCH         LINE#         162
+  C:01DDH         LINE#         163
+  C:01DEH         LINE#         164
+  C:01E1H         LINE#         165
+  C:01E3H         LINE#         166
+  C:01E6H         LINE#         167
+  C:01E8H         LINE#         168
+  C:01EBH         LINE#         169
+  C:01EDH         LINE#         170
+  C:01EEH         LINE#         173
+  C:01F0H         LINE#         175
+  C:01F2H         LINE#         176
+  C:01F4H         LINE#         177
+  C:01F6H         LINE#         178
+  C:01F8H         LINE#         179
+  C:01FAH         LINE#         181
+  C:01FCH         LINE#         182
+  C:01FEH         LINE#         184
+  C:0200H         LINE#         185
+  C:0202H         LINE#         186
+  C:0204H         LINE#         187
+  C:0206H         LINE#         188
+  C:0209H         LINE#         189
+  C:020AH         LINE#         190
+  C:020CH         LINE#         191
+  C:020EH         LINE#         192
+  C:020FH         LINE#         196
+  C:0211H         LINE#         200
+  C:0213H         LINE#         201
+  C:0215H         LINE#         202
+  C:0217H         LINE#         203
+  C:0219H         LINE#         204
+  C:021BH         LINE#         206
+  C:021DH         LINE#         207
+  C:021FH         LINE#         211
+  C:0221H         LINE#         212
+  C:0224H         LINE#         213
+  C:0225H         LINE#         214
+  C:0226H         LINE#         215
+  C:0227H         LINE#         216
+  C:0228H         LINE#         219
+  C:022AH         LINE#         221
+  C:022CH         LINE#         222
+  C:022DH         LINE#         223
+  C:022EH         LINE#         224
+  C:022FH         LINE#         225
+  C:0230H         LINE#         227
+  C:0232H         LINE#         228
+  C:0233H         LINE#         229
+  C:0234H         LINE#         230
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/21/2026  16:49:08  PAGE 5
+
+
+  C:0235H         LINE#         231
+  C:0236H         LINE#         232
+  C:0239H         LINE#         233
+  C:023BH         LINE#         236
+  C:023DH         LINE#         237
+  C:023FH         LINE#         238
+  C:0241H         LINE#         239
+  C:0243H         LINE#         240
+  C:0246H         LINE#         241
+  C:0247H         LINE#         242
+  C:0248H         LINE#         243
+  C:0249H         LINE#         244
+  C:024AH         LINE#         246
+  C:024CH         LINE#         248
+  C:024EH         LINE#         249
+  C:024FH         LINE#         250
+  C:0250H         LINE#         251
+  C:0251H         LINE#         252
+  C:0252H         LINE#         254
+  C:0254H         LINE#         255
+  C:0255H         LINE#         256
+  C:0256H         LINE#         257
+  C:0257H         LINE#         258
+  C:0258H         LINE#         259
+  C:025BH         LINE#         260
+  C:025DH         LINE#         261
+  C:025FH         LINE#         262
+  C:0262H         LINE#         263
+  C:0264H         LINE#         264
+  C:0265H         LINE#         267
+  C:0268H         LINE#         268
+  C:026BH         LINE#         269
+  C:026EH         LINE#         270
+  C:0271H         LINE#         271
+  -------         ENDMOD        MAIN
+
+******************************************************************************
+* RESTRICTED VERSION WITH 0800H BYTE CODE SIZE LIMIT; USED: 0177H BYTE (18%) *
+******************************************************************************
+
+Program Size: data=8.0 xdata=0 code=628
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

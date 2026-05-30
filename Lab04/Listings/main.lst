@@ -1,0 +1,462 @@
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\main.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE main.asm SET(SMALL) DEBUG PRINT(.\Listings\main.lst) OBJECT(.\Objects\m
+                      ain.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     org 0000h
+0000 020003            2     LJMP main 
+                       3     
+  0030                 4     STATE EQU 30H
+                       5     
+  0031                 6     F_OPERAND EQU 31H
+  0032                 7     OPERATOR EQU 32H
+  0033                 8     S_OPERAND EQU 33H
+                       9     
+0003                  10     main:
+                      11             ; thiet lap cach thanh ghi 
+0003 758921           12             MOV TMOD, #21h ; su dung timer 1 mode 2 => tao baurate 2400
+0006 758DF3           13             MOV TH1, #0F3H  
+0009 759850           14             MOV SCON, #50H  ; Mac dinh thi thanh ghi smod = 0 khi cap dien
+000C 753000           15             MOV STATE, #0
+000F 7F1E             16             MOV R7, #30
+0011 12018A           17             LCALL delay
+                      18             
+0014 D28E             19             SETB TR1
+                      20             
+0016                  21             read:
+0016                  22             ck_is_reset:
+0016 A930             23             MOV R1, STATE
+0018 1201A8           24             LCALL read_keypad
+001B B45214           25             CJNE A, #'R', ck_first_operand
+001E 753000           26             MOV STATE, #0 
+0021 74FE             27             MOV A, #0FEH  ; bao hieu cho lcd chuan bi gui lenh
+0023 1201A0           28             LCALL truyen
+0026 7401             29             MOV A, #01H
+0028 1201A0           30             LCALL truyen
+002B 7F02             31             MOV R7, #2
+002D 12018A           32             LCALL delay
+0030 80E4             33             jmp read
+                      34             
+0032                  35             ck_first_operand:
+0032 B90018           36             CJNE R1, #0, ck_operater
+0035 C3               37             CLR C
+0036 9430             38             SUBB A, #'0'
+0038 4010             39             JC J_erorr
+                      40             
+003A B40A00           41             CJNE A, #10, ck
+003D                  42             ck:
+003D 500B             43             JNC J_erorr
+003F F531             44             MOV F_OPERAND, A
+0041 2430             45             ADD A, #'0'
+0043 1201A0           46             LCALL truyen
+0046 0530             47             INC STATE
+0048 80CC             48             JMP read
+                      49             
+004A                  50             J_erorr:
+004A 02013D           51             LJMP error
+                      52             
+004D                  53             ck_operater:
+004D B90139           54             CJNE R1, #1, ck_second_operand
+                      55             ; kiem tra neu no la 1 trong 5 toán tu thi thi luu lai vao toan tu
+                      56             ; nguoc lai kt co phai toan hang ko nua khong
+0050                  57             ck_add:
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     2
+
+0050 B42B02           58             CJNE A, #'+', ck_subb
+0053 800F             59             JMP end_ck_op
+                      60             
+0055                  61             ck_subb:
+0055 B42D02           62             CJNE A, #'-', ck_mul
+0058 800A             63             JMP end_ck_op
+                      64             
+005A                  65             ck_mul:
+005A B47802           66             CJNE A, #'x', ck_div
+005D 8005             67             JMP end_ck_op
+                      68             
+005F                  69             ck_div:
+005F B42F0B           70             CJNE A, #'/', ck_is_digit
+0062 8000             71             JMP end_ck_op
+                      72             
+0064                  73             end_ck_op:
+0064 1201A0           74             LCALL truyen
+0067 F532             75             MOV OPERATOR, A
+0069 0530             76             INC STATE
+006B 80A9             77             JMP read
+                      78             
+006D                  79             ck_is_digit:
+006D C3               80             CLR C
+006E 9430             81             SUBB A, #'0'
+0070 402F             82             JC J_error2
+                      83             
+0072 B40A00           84             CJNE A, #10, ck1
+0075                  85             ck1:
+0075 502A             86             JNC J_error2
+0077 F8               87             MOV R0, A
+0078 E531             88             MOV A, F_OPERAND
+007A 75F00A           89             MOV B, #10
+007D A4               90             MUL AB
+007E 28               91             ADD A, R0
+007F F531             92             MOV F_OPERAND, A
+0081 E8               93             MOV A, R0
+0082 2430             94             ADD A, #'0'
+0084 1201A0           95             LCALL truyen
+0087 808D             96             JMP read
+                      97             
+0089                  98             ck_second_operand:
+0089 B90218           99             CJNE R1, #2, ck_equal_sign
+008C C3              100             CLR C
+008D 9430            101             SUBB A, #'0'
+008F 4010            102             JC J_error2
+                     103             
+0091 B40A00          104             CJNE A, #10, ck2
+0094                 105             ck2:
+0094 500B            106             JNC J_error2
+0096 F533            107             MOV S_OPERAND, A
+0098 2430            108             ADD A, #'0'
+009A 1201A0          109             LCALL truyen
+009D 0530            110             INC STATE
+009F 0116            111             JMP read
+                     112             
+00A1                 113             J_error2: 
+00A1 02013D          114             LJMP error
+00A4                 115             ck_equal_sign:
+00A4 B43D7A          116             CJNE A, #'=', ck_is_digit_2
+                     117             ; tinh toan + hien thi 
+00A7 1201A0          118             LCALL truyen
+                     119             ; tinh ket qua
+00AA E532            120             MOV A, OPERATOR
+00AC                 121             is_Add:
+00AC B42B0A          122             CJNE A, #'+', is_Sub
+00AF E531            123             MOV A, F_OPERAND
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     3
+
+00B1 2533            124             ADD A, S_OPERAND
+00B3 12015E          125             LCALL display
+00B6 02011D          126             LJMP done
+                     127             
+00B9                 128             is_Sub:
+00B9 B42D1E          129             CJNE A, #'-', is_Mul
+00BC E531            130             MOV A, F_OPERAND
+00BE C3              131             CLR C
+00BF 9533            132             SUBB A, S_OPERAND
+00C1 5011            133             JNC noBorrow
+00C3 F5F0            134             MOV B, A
+00C5 742D            135             MOV A, #'-'
+00C7 1201A0          136             LCALL truyen
+00CA E5F0            137             MOV A, B
+00CC F4              138             CPL A
+00CD 04              139             INC A
+00CE 12015E          140             LCALL display
+00D1 02011D          141             LJMP done
+                     142             
+00D4                 143             noBorrow:
+00D4 12015E          144             LCALL display
+00D7 02011D          145             LJMP done
+                     146             
+00DA                 147             is_Mul:
+00DA B4780C          148             CJNE A, #'x', is_Div
+00DD E531            149             MOV A, F_OPERAND
+00DF 8533F0          150             MOV B, S_OPERAND
+00E2 A4              151             MUL AB
+00E3 12015E          152             LCALL display
+00E6 02011D          153             LJMP done
+                     154             
+00E9                 155             is_Div:
+00E9 B42F31          156             CJNE A, #'/', done
+00EC E533            157             MOV A, S_OPERAND
+00EE 604D            158             JZ error
+00F0 E531            159             MOV A, F_OPERAND
+00F2 8533F0          160             MOV B, S_OPERAND
+00F5 84              161             DIV AB
+00F6 12015E          162             LCALL display
+00F9 E5F0            163             MOV A, B
+00FB 6020            164             JZ done
+00FD F9              165             MOV R1, A
+                     166             
+00FE 742E            167             MOV A, #'.'
+0100 1201A0          168             LCALL truyen
+                     169             
+0103 E9              170             MOV A, R1
+0104 75F00A          171             MOV B, #10
+0107 A4              172             MUL AB
+0108 780C            173             MOV R0, #12
+010A                 174             cal_frac:
+010A 8533F0          175             MOV B, S_OPERAND
+010D 84              176             DIV AB
+010E 12015E          177             LCALL display
+0111 E5F0            178             MOV A, B
+0113 6008            179             JZ done
+0115 75F00A          180             MOV B, #10
+0118 A4              181             MUL AB
+0119 D8EF            182             DJNZ R0, cal_frac
+011B 8000            183             JMP done
+                     184             
+                     185             
+                     186             
+011D                 187             done:
+011D 0530            188             INC STATE
+011F 0116            189             JMP read
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     4
+
+                     190             
+0121                 191             ck_is_digit_2:
+0121 C3              192             CLR C
+0122 9430            193             SUBB A, #'0'
+0124 4017            194             JC error
+                     195             
+0126 B40A00          196             CJNE A, #10, ck3
+0129                 197             ck3:
+0129 5012            198             JNC error
+012B F8              199             MOV R0, A
+012C E533            200             MOV A, S_OPERAND
+012E 75F00A          201             MOV B, #10
+0131 A4              202             MUL AB
+0132 28              203             ADD A, R0
+0133 F533            204             MOV S_OPERAND, A
+0135 E8              205             MOV A, R0
+0136 2430            206             ADD A, #'0'
+0138 1201A0          207             LCALL truyen
+013B 0116            208             JMP read
+                     209             
+013D                 210             error:
+013D 74FE            211             MOV A, #0FEH  ; bao hieu cho lcd chuan bi gui lenh
+013F 1201A0          212             LCALL truyen
+0142 7401            213             MOV A, #01H  ; lenh xoa man hinh 
+0144 1201A0          214             LCALL truyen
+0147 7F02            215             MOV R7, #2
+0149 12018A          216             LCALL delay
+                     217             
+014C 7A00            218             MOV R2, #0
+014E 900207          219             MOV DPTR, #msg_error
+0151                 220             loop_print:
+0151 EA              221             MOV A, R2
+0152 93              222             MOVC A, @A+DPTR
+0153 6006            223             JZ done_print
+0155 1201A0          224             LCALL truyen
+0158 0A              225             INC R2
+0159 80F6            226             JMP loop_print
+015B                 227             done_print:
+015B 04              228             INC A
+                     229             
+015C 0116            230             JMP read
+                     231             
+015E                 232     display:
+015E B40A00          233             CJNE A, #10, ck_next
+0161                 234             ck_next:
+0161 5006            235             JNC split_display
+0163 2430            236             ADD A, #'0'
+0165 1201A0          237             LCALL truyen
+0168 22              238             RET
+                     239             
+0169                 240             split_display:
+0169 B46400          241             CJNE A, #100, ck_hunder
+016C                 242             ck_hunder:
+016C 400B            243             JC tens
+016E 75F064          244             MOV B, #100
+0171 84              245             DIV AB
+0172 2430            246             ADD A, #'0'
+0174 1201A0          247             LCALL truyen
+0177 E5F0            248             MOV A, B
+0179                 249             tens:
+0179 75F00A          250             MOV B, #10
+017C 84              251             DIV AB
+017D 2430            252             ADD A, #'0'
+017F 1201A0          253             LCALL truyen
+0182                 254             units:
+0182 E5F0            255             MOV A, B
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     5
+
+0184 2430            256             ADD A, #'0'
+0186 1201A0          257             LCALL truyen
+0189 22              258             RET
+                     259             
+                     260             
+                     261             
+018A                 262     delay:
+018A C28D            263             CLR TF0
+018C C28C            264             CLR TR0
+                     265             
+018E                 266             loop_delay:
+018E 758CFC          267             MOV TH0, #0FCH
+0191 758A18          268             MOV TL0, #18H
+0194 D28C            269             SETB TR0
+0196 308DFD          270             JNB TF0, $
+0199 C28D            271             CLR TF0
+019B C28C            272             CLR TR0
+019D DFEF            273             DJNZ R7, loop_delay
+019F 22              274             RET
+                     275             
+01A0                 276     truyen:
+01A0 F599            277             MOV SBUF, A
+01A2                 278             HERE:
+01A2 3099FD          279                     JNB TI, HERE
+01A5 C299            280                     CLR TI
+01A7 22              281                     RET
+                     282                     
+01A8                 283     read_keypad:
+                     284             ; hang p1.0, p1.1, p1.2, p1.3 (byte thap)
+                     285             ; cot p1.4, p1.5, p1.6, p1.7 (byte cao)
+01A8                 286             wait_key:
+01A8 7590F0          287             MOV P1, #0F0H ; cho tat ca hang = 0 va cot = 1 de doc xem co cot nao = 0 thi cot do
+                              dang duoc nhan nut
+01AB E590            288             MOV A, P1
+01AD 54F0            289             ANL A, #0F0H ; kiem tra xem co cot nao duoc nhan khong
+01AF B4F002          290             CJNE A, #0F0H, debounce ;  co thi tien hanh chong rung nut nhan
+01B2 80F4            291             JMP wait_key ; khong thi tiep tuc doi 
+                     292             
+01B4                 293             debounce:
+01B4 7F14            294             MOV R7, #20
+01B6 12018A          295             LCALL delay
+01B9 E590            296             MOV A, P1
+01BB 54F0            297             ANL A, #0F0H
+01BD B4F002          298             CJNE A, #0F0H, scan_matrix
+01C0 80E6            299             JMP wait_key
+                     300             
+                     301             ; Da biet duoc co mot cot nao do duoc nhan => quet hang xem hang nao duoc nhan => b
+                             iet duoc vi tri chinh xac
+01C2                 302             scan_matrix:
+01C2 7B00            303             MOV R3, #0 ; thu tu hang 
+01C4 7CFE            304             MOV R4, #0FEH ; cho hang 1 = 0, cac hang con lai = 1, kiem tra o hang 1 truoc
+                     305             
+01C6                 306             row_loop:
+01C6 8C90            307                     MOV P1, R4
+01C8 E590            308                     MOV A, P1 
+01CA 54F0            309                     ANL A, #0F0H
+01CC B4F009          310                     CJNE A, #0F0H, find_col ; tim vi tri chinh xac cua cot
+                     311                     
+01CF 0B              312                     INC R3
+01D0 EC              313                     MOV A, R4
+01D1 23              314                     RL A
+01D2 FC              315                     MOV R4, A
+01D3 BB04F0          316                     CJNE R3, #4, row_loop ; neu chua quet het 4 hang thi quet hang tiep theo
+01D6 80D0            317                     JMP wait_key ; quet xog roi thi cho nhan phim tiep theo
+                     318                     
+01D8                 319             find_col:
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     6
+
+                     320                     ; cot nut nhan dang duoc nhan nam trong byte cao thanh ghi A
+01D8 C4              321                     SWAP A ; chuyen xuong byte THAP
+01D9 7D00            322                     MOV R5, #0 ; thu tu cot
+01DB                 323                     col_loop:
+01DB C3              324                     CLR C
+01DC 13              325                     RRC A
+01DD 5003            326                     JNC wait_release ; neu cot nao do = 0 tuc la da tim thay => cho nha phim
+01DF 0D              327                     INC R5
+01E0 80F9            328                     JMP col_loop
+                     329             
+01E2                 330             wait_release:
+01E2 7590F0          331                     MOV P1, #0F0H
+01E5 E590            332                     MOV A, P1
+01E7 54F0            333                     ANL A, #0F0H
+01E9 B4F0F6          334                     CJNE A, #0F0H, wait_release
+                     335                     
+01EC                 336             cal_index:
+01EC EB              337                     MOV A, R3
+01ED 75F004          338                     MOV B, #4
+01F0 A4              339                     MUL AB
+01F1 2D              340                     ADD A, R5
+01F2 9001F7          341                     MOV DPTR, #key_table
+01F5 93              342                     MOVC A, @A+DPTR
+                     343                     
+01F6 22              344             RET
+                     345                     
+                     346             
+01F7                 347             key_table:
+01F7 3738392F        348                     DB '7', '8', '9', '/'
+01FB 34353678        349                     DB '4', '5', '6', 'x'
+01FF 3132332D        350                     DB '1', '2', '3', '-'
+0203 52303D2B        351                     DB 'R', '0', '=', '+'
+0207 4572726F        352             msg_error: DB 'Error', 0
+020B 7200                    
+020D 2E00            353             dot: DB '.', 0
+                     354             end
+                                     
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     7
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+B. . . . . . . . .  D ADDR   00F0H   A   
+CAL_FRAC . . . . .  C ADDR   010AH   A   
+CAL_INDEX. . . . .  C ADDR   01ECH   A   
+CK . . . . . . . .  C ADDR   003DH   A   
+CK1. . . . . . . .  C ADDR   0075H   A   
+CK2. . . . . . . .  C ADDR   0094H   A   
+CK3. . . . . . . .  C ADDR   0129H   A   
+CK_ADD . . . . . .  C ADDR   0050H   A   
+CK_DIV . . . . . .  C ADDR   005FH   A   
+CK_EQUAL_SIGN. . .  C ADDR   00A4H   A   
+CK_FIRST_OPERAND .  C ADDR   0032H   A   
+CK_HUNDER. . . . .  C ADDR   016CH   A   
+CK_IS_DIGIT. . . .  C ADDR   006DH   A   
+CK_IS_DIGIT_2. . .  C ADDR   0121H   A   
+CK_IS_RESET. . . .  C ADDR   0016H   A   
+CK_MUL . . . . . .  C ADDR   005AH   A   
+CK_NEXT. . . . . .  C ADDR   0161H   A   
+CK_OPERATER. . . .  C ADDR   004DH   A   
+CK_SECOND_OPERAND.  C ADDR   0089H   A   
+CK_SUBB. . . . . .  C ADDR   0055H   A   
+COL_LOOP . . . . .  C ADDR   01DBH   A   
+DEBOUNCE . . . . .  C ADDR   01B4H   A   
+DELAY. . . . . . .  C ADDR   018AH   A   
+DISPLAY. . . . . .  C ADDR   015EH   A   
+DONE . . . . . . .  C ADDR   011DH   A   
+DONE_PRINT . . . .  C ADDR   015BH   A   
+DOT. . . . . . . .  C ADDR   020DH   A   
+END_CK_OP. . . . .  C ADDR   0064H   A   
+ERROR. . . . . . .  C ADDR   013DH   A   
+FIND_COL . . . . .  C ADDR   01D8H   A   
+F_OPERAND. . . . .  N NUMB   0031H   A   
+HERE . . . . . . .  C ADDR   01A2H   A   
+IS_ADD . . . . . .  C ADDR   00ACH   A   
+IS_DIV . . . . . .  C ADDR   00E9H   A   
+IS_MUL . . . . . .  C ADDR   00DAH   A   
+IS_SUB . . . . . .  C ADDR   00B9H   A   
+J_ERORR. . . . . .  C ADDR   004AH   A   
+J_ERROR2 . . . . .  C ADDR   00A1H   A   
+KEY_TABLE. . . . .  C ADDR   01F7H   A   
+LOOP_DELAY . . . .  C ADDR   018EH   A   
+LOOP_PRINT . . . .  C ADDR   0151H   A   
+MAIN . . . . . . .  C ADDR   0003H   A   
+MSG_ERROR. . . . .  C ADDR   0207H   A   
+NOBORROW . . . . .  C ADDR   00D4H   A   
+OPERATOR . . . . .  N NUMB   0032H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+READ . . . . . . .  C ADDR   0016H   A   
+READ_KEYPAD. . . .  C ADDR   01A8H   A   
+ROW_LOOP . . . . .  C ADDR   01C6H   A   
+SBUF . . . . . . .  D ADDR   0099H   A   
+SCAN_MATRIX. . . .  C ADDR   01C2H   A   
+SCON . . . . . . .  D ADDR   0098H   A   
+SPLIT_DISPLAY. . .  C ADDR   0169H   A   
+STATE. . . . . . .  N NUMB   0030H   A   
+S_OPERAND. . . . .  N NUMB   0033H   A   
+TENS . . . . . . .  C ADDR   0179H   A   
+TF0. . . . . . . .  B ADDR   0088H.5 A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TH1. . . . . . . .  D ADDR   008DH   A   
+TI . . . . . . . .  B ADDR   0098H.1 A   
+A51 MACRO ASSEMBLER  MAIN                                                                 05/21/2026 22:48:56 PAGE     8
+
+TL0. . . . . . . .  D ADDR   008AH   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+TR1. . . . . . . .  B ADDR   0088H.6 A   
+TRUYEN . . . . . .  C ADDR   01A0H   A   
+UNITS. . . . . . .  C ADDR   0182H   A   
+WAIT_KEY . . . . .  C ADDR   01A8H   A   
+WAIT_RELEASE . . .  C ADDR   01E2H   A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)

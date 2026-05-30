@@ -1,0 +1,233 @@
+A51 MACRO ASSEMBLER  MAIN                                                                 05/13/2026 22:30:56 PAGE     1
+
+
+MACRO ASSEMBLER A51 V8.2.7.0
+OBJECT MODULE PLACED IN .\Objects\main.obj
+ASSEMBLER INVOKED BY: C:\Keil_v5\C51\BIN\A51.EXE main.asm SET(SMALL) DEBUG PRINT(.\Listings\main.lst) OBJECT(.\Objects\m
+                      ain.obj) EP
+
+LOC  OBJ            LINE     SOURCE
+
+0000                   1     ORG 0000H
+0000 020100            2     LJMP MAIN
+                       3     
+0003                   4     ORG 0003H
+0003 02015C            5             LJMP INT0_SERVICE
+000B                   6     ORG 000BH
+000B 020172            7             LJMP TIMER0_SERVICE
+0013                   8     ORG 0013H
+0013 02015F            9             LJMP INT1_SERVICE
+                      10             
+  REG                 11             COUNT_CS        EQU R4   ; counter to create 10ms (1 centisecond) from 250us
+  REG                 12             COUNT_DSL       EQU R5 ; counter for led scanning (2.5ms)
+  REG                 13             CS_VAL          EQU R6  ; Centiseconds (0-99)
+  REG                 14             SECOND_VAL      EQU R7 ; Seconds (0-99)
+  REG                 15             SELECT_LED      EQU R3 ; Index for which led is currently on (0-3)
+                      16                     
+  0030                17             SECOND_TENS     EQU 30H
+  0031                18             SECOND_UNITS    EQU 31H
+  0032                19             CS_TENS                 EQU 32H
+  0033                20             CS_UNITS                EQU 33H
+                      21                     
+  0000                22             PLAY                    BIT 00H ; 0: stopped, 1: running
+  0001                23             STATUS_BUTTON_C BIT 01H ; edge detection flag for p3.4 (INC)
+  0002                24             STATUS_BUTTON_D BIT 02H ; edge detection flag for p3.5 (DEC)    
+                      25             
+0100                  26     ORG 0100H
+0100                  27     MAIN:
+0100 75A000           28             MOV P2, #0
+0103 759000           29             MOV P1, #0
+0106 7A0A             30             MOV R2, #10
+0108 7E00             31             MOV CS_VAL, #0
+010A 7F00             32             MOV SECOND_VAL, #0
+010C 753000           33             MOV SECOND_TENS, #0
+010F 753100           34             MOV SECOND_UNITS, #0
+0112 753200           35             MOV CS_TENS, #0
+0115 753300           36             MOV CS_UNITS, #0
+0118 7C28             37             MOV COUNT_CS, #40       ; 250X40 = 10 000uS = 1cs
+011A 7D0A             38             MOV COUNT_DSL, #10      ; 250X10 = 2.5 ms (scanning rate)
+011C 7B00             39             MOV SELECT_LED, #0
+                      40             
+011E C200             41             CLR PLAY
+0120 C201             42             CLR STATUS_BUTTON_C ;Default to High (Released)
+0122 C202             43             CLR STATUS_BUTTON_D 
+0124 C2D5             44             CLR F0          ; F0 acts as the "Centisecond Tick" flag
+                      45             
+0126 75A88F           46             MOV IE, #8FH ; EA = 1, EX1 = 1, ET1 = 1, EX0 = 1
+0129 D288             47             SETB IT0        ; Falling edge trigger for INT0
+012B D28A             48             SETB IT1        ; Falling edge trigger for INT1
+012D 758922           49             MOV TMOD, #22H ; Timer 0 in Mode 2 (8-bit Auto-Reload)
+0130 758C06           50             MOV TH0, #06H   
+0133 D28C             51             SETB TR0
+0135                  52             LOOP:
+                      53             ; split seconds and centiseconds into Tens and Units
+0135 EF               54             MOV A, SECOND_VAL
+0136 75F00A           55             MOV B, #10
+0139 84               56             DIV AB
+013A F530             57             MOV SECOND_TENS, A
+A51 MACRO ASSEMBLER  MAIN                                                                 05/13/2026 22:30:56 PAGE     2
+
+013C 85F031           58             MOV SECOND_UNITS, B
+                      59             
+013F EE               60             MOV A, CS_VAL
+0140 75F00A           61             MOV B, #10
+0143 84               62             DIV AB
+0144 F532             63             MOV CS_TENS, A
+0146 85F033           64             MOV CS_UNITS, B
+                      65             
+0149 30D5E9           66             JNB F0, LOOP ; wait for Timer ISR to set the centisecond flag
+014C C2D5             67             CLR F0          ; Clear flag for next cycle
+                      68             
+014E 0E               69             INC CS_VAL ; Increment 1/100th second
+014F BE64E3           70             CJNE CS_VAL, #100, LOOP
+0152 7E00             71             MOV CS_VAL, #0
+                      72             
+0154 0F               73             INC SECOND_VAL ; Increment whole second
+0155 BF64DD           74             CJNE SECOND_VAL, #100, LOOP
+0158 7F00             75             MOV SECOND_VAL, #0
+                      76             
+015A 80D9             77             JMP LOOP
+                      78             
+015C                  79     INT0_SERVICE:
+015C B200             80             CPL PLAY
+015E 32               81             RETI
+                      82     
+015F                  83     INT1_SERVICE:
+                      84             ; Reset 
+015F 7E00             85             MOV CS_VAL, #0
+0161 7F00             86             MOV SECOND_VAL, #0
+0163 753000           87             MOV SECOND_TENS, #0
+0166 753100           88             MOV SECOND_UNITS, #0
+0169 753200           89             MOV CS_TENS, #0
+016C 753300           90             MOV CS_UNITS, #0
+016F 7C28             91             MOV COUNT_CS, #40
+0171 32               92             RETI
+                      93             
+0172                  94     TIMER0_SERVICE:
+0172 B2B7             95             CPL P3.7
+0174 300006           96             JNB PLAY, SCAN_LED ; if paused, don't increment time
+0177 DC04             97             DJNZ COUNT_CS, SCAN_LED
+0179 7C28             98             MOV COUNT_CS, #40
+017B D2D5             99             SETB F0 ; Signal Main loop to increment time
+                     100             
+017D                 101             SCAN_LED:
+                     102             ; display refresh (every 2.5 ms)
+017D DD19            103             DJNZ COUNT_DSL, SCAN_BUTTON
+017F 7D0A            104             MOV COUNT_DSL, #10
+                     105             
+0181 759000          106             MOV P1, #0
+0184 7430            107             MOV A, #30H ; Base address of BCD digits
+0186 2B              108             ADD A, SELECT_LED
+0187 F8              109             MOV R0, A ; pointer to digit value
+0188 86A0            110             MOV P2, @R0 ; send BCD value to 74247 decoder
+018A D2A4            111             SETB P2.4
+                     112             
+                     113             ; Select the specific digit
+018C 9001C6          114             MOV DPTR, #D_SELECT
+018F EB              115             MOV A, SELECT_LED
+0190 93              116             MOVC A, @A+DPTR
+0191 F590            117             MOV P1, A
+                     118             
+                     119             ; Increment Lex index ( 0 -> 1 -> 2 -> 3 -> 0 ...)
+0193 0B              120             INC SELECT_LED
+0194 EB              121             MOV A, SELECT_LED
+0195 5403            122             ANL A, #03H
+0197 FB              123             MOV SELECT_LED, A
+A51 MACRO ASSEMBLER  MAIN                                                                 05/13/2026 22:30:56 PAGE     3
+
+                     124             
+0198                 125             SCAN_BUTTON:
+                     126             ; button polling with edge detection
+0198 DA2B            127             DJNZ R2, DONE ; polling happens roughly every 2.5ms
+019A 7A0A            128             MOV R2, #10                     
+                     129             
+                     130             ; Check buttn C (Increment)
+019C 20B410          131             JB P3.4, RESET_C
+019F 30010F          132             JNB STATUS_BUTTON_C, NEXT_BUTTON ; skip if button is held down
+01A2 0F              133             INC SECOND_VAL
+01A3 EF              134             MOV A, SECOND_VAL
+01A4 B46404          135             CJNE A, #100, CONTINUE_C
+01A7 7F00            136             MOV SECOND_VAL, #0
+01A9 7E00            137             MOV CS_VAL, #0 
+01AB                 138             CONTINUE_C:
+01AB C201            139             CLR STATUS_BUTTON_C ; Mark as processed
+01AD 8002            140             SJMP NEXT_BUTTON
+                     141             
+01AF                 142             RESET_C:
+01AF D201            143             SETB STATUS_BUTTON_C ; Unlock button
+                     144             
+01B1                 145             NEXT_BUTTON:
+                     146             ; Check button D (Decrement)
+01B1 20B50F          147             JB P3.5, RESET_D
+01B4 30020E          148             JNB STATUS_BUTTON_D, DONE
+01B7 EF              149             MOV A, SECOND_VAL
+01B8 6003            150             JZ SECOND_TO_0  ; reset cs_val if already 0
+01BA 1F              151             DEC SECOND_VAL
+01BB 8002            152             SJMP CONTINUE_D
+                     153             
+01BD                 154             SECOND_TO_0:
+01BD 7E00            155             MOV CS_VAL, #0
+                     156             
+01BF                 157             CONTINUE_D:
+01BF C202            158             CLR STATUS_BUTTON_D ; Mark as processed
+01C1 8002            159             SJMP DONE
+                     160             
+01C3                 161             RESET_D:
+01C3 D202            162             SETB STATUS_BUTTON_D ; unlock button
+                     163                     
+01C5                 164             DONE:
+01C5 32              165             RETI
+01C6 01020408        166             D_SELECT: DB 01H, 02H, 04H, 08H
+                     167     END
+A51 MACRO ASSEMBLER  MAIN                                                                 05/13/2026 22:30:56 PAGE     4
+
+SYMBOL TABLE LISTING
+------ ----- -------
+
+
+N A M E             T Y P E  V A L U E   ATTRIBUTES
+
+B. . . . . . . . .  D ADDR   00F0H   A   
+CONTINUE_C . . . .  C ADDR   01ABH   A   
+CONTINUE_D . . . .  C ADDR   01BFH   A   
+COUNT_CS . . . . .    REG    R4          
+COUNT_DSL. . . . .    REG    R5          
+CS_TENS. . . . . .  N NUMB   0032H   A   
+CS_UNITS . . . . .  N NUMB   0033H   A   
+CS_VAL . . . . . .    REG    R6          
+DONE . . . . . . .  C ADDR   01C5H   A   
+D_SELECT . . . . .  C ADDR   01C6H   A   
+F0 . . . . . . . .  B ADDR   00D0H.5 A   
+IE . . . . . . . .  D ADDR   00A8H   A   
+INT0_SERVICE . . .  C ADDR   015CH   A   
+INT1_SERVICE . . .  C ADDR   015FH   A   
+IT0. . . . . . . .  B ADDR   0088H.0 A   
+IT1. . . . . . . .  B ADDR   0088H.2 A   
+LOOP . . . . . . .  C ADDR   0135H   A   
+MAIN . . . . . . .  C ADDR   0100H   A   
+NEXT_BUTTON. . . .  C ADDR   01B1H   A   
+P1 . . . . . . . .  D ADDR   0090H   A   
+P2 . . . . . . . .  D ADDR   00A0H   A   
+P3 . . . . . . . .  D ADDR   00B0H   A   
+PLAY . . . . . . .  B ADDR   0020H.0 A   
+RESET_C. . . . . .  C ADDR   01AFH   A   
+RESET_D. . . . . .  C ADDR   01C3H   A   
+SCAN_BUTTON. . . .  C ADDR   0198H   A   
+SCAN_LED . . . . .  C ADDR   017DH   A   
+SECOND_TENS. . . .  N NUMB   0030H   A   
+SECOND_TO_0. . . .  C ADDR   01BDH   A   
+SECOND_UNITS . . .  N NUMB   0031H   A   
+SECOND_VAL . . . .    REG    R7          
+SELECT_LED . . . .    REG    R3          
+STATUS_BUTTON_C. .  B ADDR   0020H.1 A   
+STATUS_BUTTON_D. .  B ADDR   0020H.2 A   
+TH0. . . . . . . .  D ADDR   008CH   A   
+TIMER0_SERVICE . .  C ADDR   0172H   A   
+TMOD . . . . . . .  D ADDR   0089H   A   
+TR0. . . . . . . .  B ADDR   0088H.4 A   
+
+
+REGISTER BANK(S) USED: 0 
+
+
+ASSEMBLY COMPLETE.  0 WARNING(S), 0 ERROR(S)
